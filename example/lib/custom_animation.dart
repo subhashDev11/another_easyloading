@@ -1,8 +1,7 @@
-import 'package:another_easyloading/another_easyloading.dart';
 import 'package:flutter/material.dart';
+import 'package:another_easyloading/another_easyloading.dart';
 
-class CustomAnimation extends AnotherEasyLoadingAnimation {
-
+class CustomAnimation extends CustomLoadingAnimation {
   @override
   Widget buildWidget(
     Widget child,

@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-
-import '../theme.dart';
+import 'package:another_easyloading/src/utility/loading_theme.dart';
 
 class LoadingProgress extends StatefulWidget {
   final double value;
@@ -39,12 +38,12 @@ class LoadingProgressState extends State<LoadingProgress> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: LoadingTheme.indicatorSize,
-      height: LoadingTheme.indicatorSize,
+      width: AnotherEasyLoadingTheme.indicatorSize,
+      height: AnotherEasyLoadingTheme.indicatorSize,
       child: _CircleProgress(
         value: _value,
-        color: LoadingTheme.progressColor,
-        width: LoadingTheme.progressWidth,
+        color: AnotherEasyLoadingTheme.progressColor,
+        width: AnotherEasyLoadingTheme.progressWidth,
       ),
     );
   }

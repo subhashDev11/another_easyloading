@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'animation.dart';
 
-class ScaleAnimation extends AnotherEasyLoadingAnimation {
+class ScaleAnimation extends CustomLoadingAnimation {
   ScaleAnimation();
 
   @override

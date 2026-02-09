@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'animation.dart';
 
-class OffsetAnimation extends AnotherEasyLoadingAnimation {
+class OffsetAnimation extends CustomLoadingAnimation {
   OffsetAnimation();
 
   @override

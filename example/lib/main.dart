@@ -1,31 +1,45 @@
 import 'dart:async';
-
 import 'package:another_easyloading/another_easyloading.dart';
+import 'package:example/enhanced_demo.dart';
+import 'package:example/tutorial_demo.dart';
+import 'package:example/dialog_demo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import './custom_animation.dart';
-import './test.dart';
 
 void main() {
   runApp(MyApp());
-  configLoading();
 }
 
 void configLoading() {
+  // AnotherEasyLoading.instance
+  //   ..displayDuration = const Duration(milliseconds: 2000)
+  //   ..indicatorType = IndicatorType.fadingCircle
+  //   ..loadingStyle = LoadingStyle.dark
+  //   ..indicatorSize = 45.0
+  //   ..radius = 10.0
+  //   ..progressColor = Colors.yellow
+  //   ..backgroundColor = Colors.green
+  //   ..indicatorColor = Colors.yellow
+  //   ..textColor = Colors.yellow
+  //   ..maskColor = Colors.blue.withValues(alpha: 0.5)
+  //   ..userInteractions = true
+  //   ..dismissOnTap = false
+  //   ..customAnimation = CustomAnimation();
   AnotherEasyLoading.instance
-    ..displayDuration = const Duration(milliseconds: 2000)
-    ..indicatorType = LoadingIndicatorType.fadingCircle
-    ..loadingStyle = LoadingStyle.dark
+    ..userInteractions = true
+    ..displayDuration = const Duration(milliseconds: 1000)
+    ..indicatorType = IndicatorType.wave
+    ..loadingStyle = LoadingStyle.custom
     ..indicatorSize = 45.0
     ..radius = 10.0
-    ..progressColor = Colors.yellow
-    ..backgroundColor = Colors.green
-    ..indicatorColor = Colors.yellow
-    ..textColor = Colors.yellow
-    ..maskColor = Colors.blue.withOpacity(0.5)
-    ..userInteractions = true
-    ..dismissOnTap = false
-    ..customAnimation = CustomAnimation();
+    ..backgroundColor = Colors.cyan
+    ..indicatorColor = Colors.white
+    ..textColor = Colors.white
+    ..textStyle = TextStyle(
+      fontWeight: FontWeight.w900,
+      fontSize: 15,
+      color: Colors.white,
+    );
 }
 
 class MyApp extends StatelessWidget {
@@ -34,18 +48,18 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Loading',
+      title: 'SnackNLoad Example',
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      home: MyHomePage(title: 'Flutter Loading'),
+      home: _MyHomePage(title: 'SnackNLoad Example'),
       builder: AnotherEasyLoading.init(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, this.title});
+class _MyHomePage extends StatefulWidget {
+  const _MyHomePage({this.title});
 
   final String? title;
 
@@ -53,21 +67,22 @@ class MyHomePage extends StatefulWidget {
   _MyHomePageState createState() => _MyHomePageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
+class _MyHomePageState extends State<_MyHomePage> {
   Timer? _timer;
   late double _progress;
 
   @override
   void initState() {
     super.initState();
-    AnotherEasyLoading.addStatusCallback((status) {
-      print('Loading Status $status');
-      if (status == LoadingStatus.dismiss) {
-        _timer?.cancel();
-      }
+    WidgetsBinding.instance.addPostFrameCallback((v) {
+      configLoading();
+      AnotherEasyLoading.addStatusCallback((status) {
+        if (status == LoadingStatus.dismiss) {
+          _timer?.cancel();
+        }
+      });
+      AnotherEasyLoading.showSuccess('Use in initState');
     });
-    AnotherEasyLoading.showSuccess('Use in initState');
-    // AnotherEasyLoading.removeCallbacks();
   }
 
   @override
@@ -79,48 +94,71 @@ class _MyHomePageState extends State<MyHomePage> {
       body: SizedBox(
         width: MediaQuery.of(context).size.width,
         child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 30,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.start,
             children: <Widget>[
-              TextField(),
               Wrap(
                 runAlignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: <Widget>[
                   TextButton(
-                    child: Text('open test page'),
+                    child: Text('Dialogs'),
                     onPressed: () {
-                      _timer?.cancel();
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (BuildContext context) => TestPage(),
+                          builder: (context) => const DialogDemoPage(),
                         ),
                       );
                     },
                   ),
                   TextButton(
-                    child: Text('dismiss'),
+                    child: Text('Tutorial'),
                     onPressed: () async {
-                      _timer?.cancel();
-                      await AnotherEasyLoading.dismiss();
-                      print('Loading dismiss');
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => TutorialDemoPage(),
+                        ),
+                      );
                     },
                   ),
                   TextButton(
-                    child: Text('show'),
+                    child: Text('Enhanced V2 Demo'),
+                    onPressed: () async {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const EnhancedDemoPage(),
+                        ),
+                      );
+                    },
+                  ),
+                  TextButton(
+                    child: Text('Dismiss'),
+                    onPressed: () async {
+                      _timer?.cancel();
+                      await AnotherEasyLoading.dismiss();
+                    },
+                  ),
+                  TextButton(
+                    child: Text('Show'),
                     onPressed: () async {
                       _timer?.cancel();
                       await AnotherEasyLoading.show(
                         status: 'loading...',
-                        maskType: LoadingMaskType.black,
+                        maskType: MaskType.black,
+                        dismissOnTap: true,
                       );
-                      print('Loading show');
                     },
                   ),
                   TextButton(
-                    child: Text('showToast'),
+                    child: Text('Show Toast'),
                     onPressed: () {
                       _timer?.cancel();
                       AnotherEasyLoading.showToast(
@@ -129,42 +167,67 @@ class _MyHomePageState extends State<MyHomePage> {
                     },
                   ),
                   TextButton(
-                    child: Text('Show Styled Toast'),
+                    child: Text('Show Snackbar'),
                     onPressed: () {
                       _timer?.cancel();
-                      AnotherEasyLoading.showStyledToast(
+                      AnotherEasyLoading.showSnackBar(
                         'Welcome in year 2025!\nMay this year will full fill your all dreams and provide you happiness moment',
-                        type: ToastType.success,
-                        title: "Hello",
-                        showIcon: false,
-                        toastPosition: LoadingToastPosition.top,
+                        type: MessageType.success,
+                        showIcon: true,
+                        position: Position.top,
                       );
                     },
                   ),
                   TextButton(
-                    child: Text('showSuccess'),
-                    onPressed: () async {
+                    child: Text('Show Dialog'),
+                    onPressed: () {
                       _timer?.cancel();
-                      await AnotherEasyLoading.showSuccess('Great Success!');
-                      print('Loading showSuccess');
+                      AnotherEasyLoading.showDialog(
+                        title: "Hello",
+                        dismissOnTap: true,
+                        useAdaptive: true,
+                        contentWidget: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 12,
+                          ),
+                          child: Text(
+                              "I'm dialog content powered by AnotherEasyLoading. SnackNLoad is an flutter package published by Subhash Chandra Shukla."),
+                        ),
+                        actionConfigs: [
+                          ActionConfig(
+                            label: "OK",
+                            onPressed: () {
+                              print("action tap");
+                            },
+                          ),
+                        ],
+                      );
                     },
                   ),
                   TextButton(
-                    child: Text('showError'),
+                    child: Text('Show Success'),
+                    onPressed: () async {
+                      _timer?.cancel();
+                      await AnotherEasyLoading.showSuccess('Great Success!');
+                    },
+                  ),
+                  TextButton(
+                    child: Text('Show Error'),
                     onPressed: () {
                       _timer?.cancel();
                       AnotherEasyLoading.showError('Failed with Error');
                     },
                   ),
                   TextButton(
-                    child: Text('showInfo'),
+                    child: Text('Show Info'),
                     onPressed: () {
                       _timer?.cancel();
                       AnotherEasyLoading.showInfo('Useful Information.');
                     },
                   ),
                   TextButton(
-                    child: Text('showProgress'),
+                    child: Text('Show Progress'),
                     onPressed: () {
                       _progress = 0;
                       _timer?.cancel();
@@ -181,10 +244,59 @@ class _MyHomePageState extends State<MyHomePage> {
                       });
                     },
                   ),
+                  TextButton(
+                    child: Text('Show No Shadow'),
+                    onPressed: () async {
+                      _timer?.cancel();
+
+                      // Save current config
+                      final oldStyle = AnotherEasyLoading.instance.loadingStyle;
+                      final oldMaskType = AnotherEasyLoading.instance.maskType;
+                      final oldBoxShadow =
+                          AnotherEasyLoading.instance.boxShadow;
+                      final oldBgColor =
+                          AnotherEasyLoading.instance.backgroundColor;
+                      final oldTextColor =
+                          AnotherEasyLoading.instance.textColor;
+
+                      // Apply no shadow config
+                      AnotherEasyLoading.instance
+                        ..maskType = MaskType.custom
+                        ..maskColor = Colors.black45
+                        ..loadingStyle = LoadingStyle.custom
+                        ..textColor = Colors.transparent
+                        ..backgroundColor = Colors.transparent
+                        ..indicatorColor = Colors.white
+                        ..boxShadow = [] // This should remove the shadow
+                        ..userInteractions = false
+                        ..dismissOnTap = true; // Allow tap to dismiss for demo
+
+                      await AnotherEasyLoading.show(status: "No Shadow");
+
+                      // Wait for dismiss or manual dismiss
+                      await Future.delayed(const Duration(seconds: 2));
+                      await AnotherEasyLoading.dismiss();
+
+                      // Restore config
+                      AnotherEasyLoading.instance
+                        ..loadingStyle = oldStyle
+                        ..maskType = oldMaskType
+                        ..boxShadow = oldBoxShadow
+                        ..backgroundColor = oldBgColor
+                        ..textColor = oldTextColor;
+                    },
+                  ),
                 ],
               ),
-              Padding(
-                padding: EdgeInsets.only(top: 20.0),
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: EdgeInsets.all(
+                  30,
+                ),
                 child: Column(
                   children: <Widget>[
                     Text('Style'),
@@ -214,29 +326,39 @@ class _MyHomePageState extends State<MyHomePage> {
                   ],
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.only(top: 20.0),
+              SizedBox(
+                height: 20,
+              ),
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: EdgeInsets.all(
+                  30,
+                ),
                 child: Column(
                   children: <Widget>[
-                    Text('MaskType'),
+                    Text('Mask Type'),
                     Padding(
                       padding: EdgeInsets.only(top: 10.0),
-                      child: CupertinoSegmentedControl<LoadingMaskType>(
+                      child: CupertinoSegmentedControl<MaskType>(
                         selectedColor: Colors.blue,
                         children: {
-                          LoadingMaskType.none: Padding(
+                          MaskType.none: Padding(
                             padding: EdgeInsets.all(5.0),
                             child: Text('none'),
                           ),
-                          LoadingMaskType.clear: Padding(
+                          MaskType.clear: Padding(
                             padding: EdgeInsets.all(5.0),
                             child: Text('clear'),
                           ),
-                          LoadingMaskType.black: Padding(
+                          MaskType.black: Padding(
                             padding: EdgeInsets.all(5.0),
                             child: Text('black'),
                           ),
-                          LoadingMaskType.custom: Padding(
+                          MaskType.custom: Padding(
                             padding: EdgeInsets.all(5.0),
                             child: Text('custom'),
                           ),
@@ -249,47 +371,65 @@ class _MyHomePageState extends State<MyHomePage> {
                   ],
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.only(top: 20.0),
+              SizedBox(
+                height: 20,
+              ),
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: EdgeInsets.all(
+                  30,
+                ),
                 child: Column(
                   children: <Widget>[
-                    Text('Toast Positon'),
+                    Text('Toast Position'),
                     Padding(
                       padding: EdgeInsets.only(top: 10.0),
-                      child:
-                          CupertinoSegmentedControl<LoadingToastPosition>(
+                      child: CupertinoSegmentedControl<Position>(
                         selectedColor: Colors.blue,
                         children: {
-                          LoadingToastPosition.top: Padding(
+                          Position.top: Padding(
                             padding: EdgeInsets.all(5.0),
                             child: Text('top'),
                           ),
-                          LoadingToastPosition.center: Padding(
+                          Position.center: Padding(
                             padding: EdgeInsets.all(5.0),
                             child: Text('center'),
                           ),
-                          LoadingToastPosition.bottom: Padding(
+                          Position.bottom: Padding(
                             padding: EdgeInsets.all(5.0),
                             child: Text('bottom'),
                           ),
                         },
                         onValueChanged: (value) {
-                          AnotherEasyLoading.instance.toastPosition = value;
+                          AnotherEasyLoading.instance.position = value;
                         },
                       ),
                     ),
                   ],
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.only(top: 20.0),
+              SizedBox(
+                height: 20,
+              ),
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: EdgeInsets.all(
+                  30,
+                ),
                 child: Column(
                   children: <Widget>[
                     Text('Animation Style'),
                     Padding(
                       padding: EdgeInsets.only(top: 10.0),
-                      child:
-                          CupertinoSegmentedControl<LoadingAnimationStyle>(
+                      child: CupertinoSegmentedControl<LoadingAnimationStyle>(
                         selectedColor: Colors.blue,
                         children: {
                           LoadingAnimationStyle.opacity: Padding(
@@ -317,41 +457,47 @@ class _MyHomePageState extends State<MyHomePage> {
                   ],
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.only(
-                  top: 20.0,
-                  bottom: 50.0,
+              SizedBox(
+                height: 20,
+              ),
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: EdgeInsets.all(
+                  30,
                 ),
                 child: Column(
                   children: <Widget>[
                     Text('IndicatorType(total: 23)'),
                     Padding(
                       padding: EdgeInsets.only(top: 10.0),
-                      child:
-                          CupertinoSegmentedControl<LoadingIndicatorType>(
+                      child: CupertinoSegmentedControl<IndicatorType>(
                         selectedColor: Colors.blue,
                         children: {
-                          LoadingIndicatorType.circle: Padding(
+                          IndicatorType.circle: Padding(
                             padding: EdgeInsets.all(5.0),
                             child: Text('circle'),
                           ),
-                          LoadingIndicatorType.wave: Padding(
+                          IndicatorType.wave: Padding(
                             padding: EdgeInsets.all(5.0),
                             child: Text('wave'),
                           ),
-                          LoadingIndicatorType.ring: Padding(
+                          IndicatorType.ring: Padding(
                             padding: EdgeInsets.all(5.0),
                             child: Text('ring'),
                           ),
-                          LoadingIndicatorType.pulse: Padding(
+                          IndicatorType.pulse: Padding(
                             padding: EdgeInsets.all(5.0),
                             child: Text('pulse'),
                           ),
-                          LoadingIndicatorType.cubeGrid: Padding(
+                          IndicatorType.cubeGrid: Padding(
                             padding: EdgeInsets.all(5.0),
                             child: Text('cubeGrid'),
                           ),
-                          LoadingIndicatorType.threeBounce: Padding(
+                          IndicatorType.threeBounce: Padding(
                             padding: EdgeInsets.all(5.0),
                             child: Text('threeBounce'),
                           ),

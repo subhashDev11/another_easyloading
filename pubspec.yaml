@@ -1,6 +1,6 @@
 name: another_easyloading
 description: "A extended version of easyloading package."
-version: 0.0.1
+version: 3.3.0
 homepage:
 
 environment:

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-
-import '../loading_container.dart';
+import 'package:another_easyloading/src/utility/another_loading_container.dart';
 import './overlay_entry.dart';
 
 class LoadingWidget extends StatefulWidget {
@@ -16,33 +15,39 @@ class LoadingWidget extends StatefulWidget {
 }
 
 class _LoadingWidgetState extends State<LoadingWidget> {
-  late EasyLoadingOverlayEntry _overlayEntry;
+  late AnotherEasyLoadingOverlayEntry _overlayEntry;
 
   @override
   void initState() {
     super.initState();
-    _overlayEntry = EasyLoadingOverlayEntry(
-      builder: (BuildContext context) =>
-          ExcludeFocus(child: ExcludeSemantics(
-            child: AnotherEasyLoading.instance.w ?? const SizedBox.shrink(),
-          ))
-    );
+    _overlayEntry = AnotherEasyLoadingOverlayEntry(
+        builder: (BuildContext context) => ExcludeFocus(
+                child: ExcludeSemantics(
+              child: Material(
+                type: MaterialType.transparency,
+                child: AnotherEasyLoading.instance.w ?? const SizedBox.shrink(),
+              ),
+            )));
     AnotherEasyLoading.instance.overlayEntry = _overlayEntry;
   }
 
   @override
+  void dispose() {
+    AnotherEasyLoading.instance.overlayEntry = null;
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Material(
-      child: Overlay(
-        initialEntries: [
-          EasyLoadingOverlayEntry(
-            builder: (BuildContext context) {
-              return widget.child ?? const SizedBox.shrink();
-            },
-          ),
-          _overlayEntry,
-        ],
-      ),
+    return Overlay(
+      initialEntries: [
+        AnotherEasyLoadingOverlayEntry(
+          builder: (BuildContext context) {
+            return widget.child ?? const SizedBox.shrink();
+          },
+        ),
+        _overlayEntry,
+      ],
     );
   }
 }

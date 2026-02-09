@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'animation.dart';
 
-class OpacityAnimation extends AnotherEasyLoadingAnimation {
+class OpacityAnimation extends CustomLoadingAnimation {
   OpacityAnimation();
 
   @override

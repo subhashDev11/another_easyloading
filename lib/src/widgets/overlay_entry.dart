@@ -3,11 +3,11 @@ import 'package:flutter/scheduler.dart';
 
 T? _ambiguate<T>(T? value) => value;
 
-class EasyLoadingOverlayEntry extends OverlayEntry {
+class AnotherEasyLoadingOverlayEntry extends OverlayEntry {
   @override
   final WidgetBuilder builder;
 
-  EasyLoadingOverlayEntry({
+  AnotherEasyLoadingOverlayEntry({
     required this.builder,
   }) : super(builder: builder);
 

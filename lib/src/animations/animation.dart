@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-abstract class AnotherEasyLoadingAnimation {
-  AnotherEasyLoadingAnimation();
+abstract class CustomLoadingAnimation {
+  CustomLoadingAnimation();
 
   Widget call(
     Widget child,
