@@ -11,8 +11,8 @@ class OpacityAnimation extends CustomLoadingAnimation {
     AnimationController controller,
     AlignmentGeometry alignment,
   ) {
-    return Opacity(
-      opacity: controller.value,
+    return FadeTransition(
+      opacity: controller,
       child: child,
     );
   }

@@ -1057,7 +1057,10 @@ class AnotherEasyLoading {
   }
 
   void _callback(LoadingStatus status) {
-    for (final LoadingStatusCallback callback in _statusCallbacks) {
+    // for (final LoadingStatusCallback callback in _statusCallbacks) {
+    //   callback(status);
+    // }
+    for (final LoadingStatusCallback callback in List.of(_statusCallbacks)) {
       callback(status);
     }
   }
